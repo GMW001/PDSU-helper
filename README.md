@@ -1,4 +1,4 @@
-# HUSTOJ AI Helper
+# PDSU减负助手（HUSTOJ 自动答题插件）
 
 An AI-assisted batch submitter for HUSTOJ-based online judges.
 
