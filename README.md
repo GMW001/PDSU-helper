@@ -1,5 +1,7 @@
 # PDSU减负助手（平顶山学院 ACM 平台自动化刷题脚本 · 浏览器插件 + 桌面版）
 
+> 搜索关键词：PDSU减负助手插件 / 平顶山学院自动化刷题脚本
+
 An AI-assisted batch submitter for HUSTOJ-based online judges.
 
 - Generates solutions (fill-in-the-blank / function-only / full program) with any OpenAI-compatible LLM.
