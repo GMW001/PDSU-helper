@@ -1,4 +1,4 @@
-# PDSU减负助手（HUSTOJ 自动答题插件）
+# PDSU减负助手（平顶山学院 ACM 平台自动化刷题脚本）
 
 An AI-assisted batch submitter for HUSTOJ-based online judges.
 
