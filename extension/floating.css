@@ -1,0 +1,277 @@
+/* 悬浮窗（注入 OJ 页面的内容脚本样式）。前缀 ojf- 避免与页面样式冲突。 */
+.ojf-panel {
+  position: fixed; z-index: 2147483000; top: 80px; right: 24px;
+  width: 720px; max-width: calc(100vw - 24px);
+  background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, .28), 0 2px 8px rgba(15, 23, 42, .14);
+  font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  display: flex; flex-direction: column;
+}
+.ojf-panel.ojf-hidden { display: none; }
+
+/* ── 顶栏（可拖动） ── */
+.ojf-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; background: #191f2d; color: #e5e9f2;
+  cursor: move; user-select: none;
+}
+.ojf-head .ojf-title { font-size: 13px; font-weight: 700; letter-spacing: .4px; }
+.ojf-head .ojf-ver { font-size: 10.5px; color: #9aa4bb; }
+.ojf-head .ojf-sp { flex: 1; }
+.ojf-head .ojf-state { font-size: 11px; color: #9aa4bb; margin-right: 2px; }
+.ojf-head .ojf-state.busy { color: #fbbf24; font-weight: 600; }
+.ojf-head .ojf-btn {
+  width: 24px; height: 24px; border: 0; border-radius: 6px; cursor: pointer;
+  background: rgba(255,255,255,.08); color: #e5e9f2; font-size: 13px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.ojf-head .ojf-btn:hover { background: rgba(255,255,255,.18); }
+
+/* ── 渐变小横幅 ── */
+.ojf-banner {
+  padding: 10px 14px; color: #fff; text-align: center;
+  background: linear-gradient(100deg, #1b75bb 0%, #2291d0 55%, #2e9bd6 100%);
+}
+.ojf-banner .t { font-size: 13px; font-weight: 700; }
+.ojf-banner .s { font-size: 10.5px; opacity: .9; margin-top: 2px; }
+
+/* ── 迷你标签 ── */
+.ojf-tabs { display: flex; gap: 2px; padding: 6px 8px 0; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.ojf-tab {
+  flex: 1; border: 0; background: none; padding: 7px 0; font: 600 12px inherit; color: #6b7280;
+  cursor: pointer; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+}
+.ojf-tab:hover { color: #1b75bb; }
+.ojf-tab.on { color: #1b75bb; border-bottom-color: #1b75bb; background: #f6f8ff; }
+.ojf-pane { display: none; padding: 10px 12px 12px; }
+/* 四个标签内容区统一高度（默认 428px → 窗口总高约 600px，即 720x600 的 6:5；
+   右下角拖拽缩放时由 JS 按窗口高度精确同步），
+   内容超出即内部上下滚动，切换标签时窗口不再跳大跳小 */
+.ojf-pane.on {
+  display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  height: var(--ojf-pane-h, 428px);
+}
+.ojf-pane::-webkit-scrollbar { width: 8px; }
+.ojf-pane::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+.ojf-pane::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* ── 进度卡 ── */
+.ojf-task { display: flex; gap: 12px; background: #f8f9fc; border: 1px solid #e5e7eb; border-radius: 9px; padding: 10px 12px; }
+.ojf-task .m { flex: 1; min-width: 0; }
+.ojf-task .lb { color: #6b7280; font-size: 11px; }
+.ojf-task .tt { font-size: 14px; font-weight: 700; margin: 1px 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ojf-task .sb { color: #6b7280; font-size: 11px; margin-bottom: 7px; }
+.ojf-task .pct { flex: 0 0 auto; align-self: center; font-size: 20px; font-weight: 800; color: #1b75bb; }
+.ojf-bar { height: 8px; background: #e9edf4; border-radius: 5px; overflow: hidden; }
+.ojf-bar .f { height: 100%; width: 0%; border-radius: 5px; transition: width .4s ease; background: linear-gradient(90deg, #1b75bb, #2e9bd6); }
+.ojf-bar .f.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.ojf-stats { display: flex; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
+.ojf-stats span { font-size: 11px; color: #6b7280; }
+.ojf-stats b { color: #1f2937; }
+.ojf-stats b.good { color: #16a34a; }
+.ojf-stats b.bad { color: #dc2626; }
+
+/* ── 日志 ── */
+.ojf-log {
+  background: #0e1420; color: #cbd5e1; border-radius: 8px; padding: 8px 10px;
+  height: 190px; overflow: auto; font: 11px/1.65 Consolas, "Liberation Mono", monospace;
+  white-space: pre-wrap; word-break: break-all;
+}
+.ojf-log .t { color: #64748b; }
+.ojf-log .wn { color: #fbbf24; }
+.ojf-log .er { color: #f87171; }
+.ojf-log .ok { color: #4ade80; }
+.ojf-log .info { color: #7dd3fc; }
+
+/* ── 结果表 ── */
+.ojf-res { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.ojf-res th, .ojf-res td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #eef0f4; }
+.ojf-res th { color: #6b7280; background: #f9fafb; font-weight: 600; }
+.ojf-res .v-ok { color: #16a34a; font-weight: 600; }
+.ojf-res .v-bad { color: #dc2626; }
+.ojf-res .v-wait { color: #d97706; }
+.ojf-rescount { font-size: 11px; color: #6b7280; margin-top: 6px; }
+
+/* ── 底部按钮 ── */
+.ojf-foot { display: flex; gap: 8px; padding: 0 12px 12px; align-items: center; }
+.ojf-btn-main {
+  flex: 1; border: 0; border-radius: 8px; padding: 9px 0; font: 700 13px inherit;
+  cursor: pointer; color: #fff; background: #1b75bb;
+}
+.ojf-btn-main:hover { background: #155a90; }
+.ojf-btn-main:disabled { background: #9db4d4; cursor: not-allowed; }
+.ojf-btn-stop { background: #dc2626; }
+.ojf-btn-stop:disabled { background: #f3b3b3; }
+.ojf-btn-link {
+  flex: 0 0 auto; border: 1px solid #d1d5db; background: #fff; color: #374151;
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; cursor: pointer;
+}
+.ojf-btn-link:hover { border-color: #1b75bb; color: #1b75bb; }
+
+/* ── 收起后的迷你球 ── */
+.ojf-ball {
+  position: fixed; z-index: 2147483000; right: 18px; top: 42%;
+  width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, #1b75bb, #2e9bd6); color: #fff;
+  font: 800 11px/1.1 inherit; box-shadow: 0 6px 18px rgba(27, 117, 187, .4);
+  display: none; align-items: center; justify-content: center; text-align: center;
+}
+.ojf-ball:hover { transform: scale(1.06); }
+.ojf-ball.on { display: flex; }
+/* 运行中小球呼吸动画 + 显示实时百分比 */
+.ojf-ball.busy { animation: ojfpulse 1.6s ease-in-out infinite; }
+@keyframes ojfpulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(27, 117, 187, .4), 0 0 0 0 rgba(46, 155, 214, .45); }
+  50% { box-shadow: 0 6px 18px rgba(27, 117, 187, .4), 0 0 0 10px rgba(46, 155, 214, 0); }
+}
+
+/* ── 查看生成代码浮层 ── */
+.ojf-codeov {
+  position: fixed; z-index: 2147483100; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center;
+}
+.ojf-codebox {
+  width: min(680px, calc(100vw - 32px)); max-height: min(520px, calc(100vh - 48px));
+  background: #fff; border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, .35);
+  font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.ojf-codehead {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; background: #191f2d; color: #e5e9f2; font-size: 12.5px;
+}
+.ojf-codehead .ojf-sp { flex: 1; }
+.ojf-codehead .ojf-mini { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #e5e9f2; }
+.ojf-codebox pre {
+  margin: 0; padding: 12px 14px; overflow: auto; flex: 1; min-height: 0;
+  background: #0e1420; color: #cbd5e1;
+  font: 11.5px/1.6 Consolas, "Liberation Mono", monospace;
+  white-space: pre; tab-size: 4;
+}
+
+/* ── 隐藏任务引擎 iframe（页面上完全不可见，但保持运行） ── */
+.ojf-engine {
+  position: fixed !important; left: 0; top: 0;
+  width: 2px !important; height: 2px !important;
+  opacity: 0 !important; border: 0 !important; pointer-events: none !important;
+}
+
+/* ── 配置标签页 ── */
+.ojf-sec { font-size: 11px; font-weight: 700; color: #6b7280; margin: 8px 0 5px; letter-spacing: .5px; }
+.ojf-sec:first-child { margin-top: 0; }
+.ojf-status { font-size: 11px; border-radius: 6px; padding: 5px 8px; margin-bottom: 6px; }
+.ojf-status.ok { background: #ecfdf5; color: #16a34a; }
+.ojf-status.bad { background: #fef2f2; color: #dc2626; }
+.ojf-grid { display: flex; flex-direction: column; gap: 6px; }
+.ojf-grid label, .ojf-grid .half { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7280; flex-wrap: wrap; }
+.ojf-grid .half { display: flex; }
+.ojf-grid .half > label { flex: 1; min-width: 0; }
+.ojf-grid input, .ojf-grid select {
+  flex: 1; min-width: 0; border: 1px solid #d1d5db; border-radius: 6px;
+  padding: 5px 7px; font: 12px inherit; color: #1f2937; background: #fff;
+}
+.ojf-grid input:focus, .ojf-grid select:focus { outline: none; border-color: #1b75bb; }
+/* 防页面 CSS 污染：强制前景/背景色，保证数值可见 */
+.ojf-panel input, .ojf-panel select {
+  color: #1f2937 !important; background-color: #fff !important;
+  font-size: 12px !important; line-height: 1.4 !important;
+  box-shadow: none !important; text-shadow: none !important;
+}
+.ojf-panel input[type="checkbox"]:not(.ojf-switch) { width: auto !important; accent-color: #1b75bb; }
+/* 追加提示词等多行输入 */
+.ojf-panel textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px;
+  border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 7px;
+  font: 12px/1.5 inherit; color: #1f2937 !important; background: #fff !important;
+  box-shadow: none !important;
+}
+.ojf-panel textarea:focus { outline: none; border-color: #1b75bb; }
+/* 隐藏 number 原生上下箭头（和下拉箭头挤在一起很乱），下拉预设仍走 datalist */
+.ojf-panel input[type="number"]::-webkit-outer-spin-button,
+.ojf-panel input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important; margin: 0 !important; width: 0 !important; height: 0 !important;
+}
+.ojf-panel input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.ojf-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.ojf-mini {
+  border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 6px;
+  padding: 5px 9px; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+}
+.ojf-mini:hover { border-color: #1b75bb; color: #1b75bb; }
+.ojf-mini.save { background: #1b75bb; border-color: #1b75bb; color: #fff; font-weight: 600; }
+.ojf-mini.save:hover { background: #155a90; }
+.ojf-mini.ghost { padding: 4px 7px; }
+.ojf-out { font-size: 10.5px; color: #6b7280; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ojf-out.ok { color: #16a34a; }
+.ojf-chks { display: flex; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
+.ojf-chks .c { font-size: 11.5px; color: #374151; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+/* ── 跑道开关（思考模式）：细线轮廓轨道，开启填充渐变蓝，实心圆滑块 ── */
+input[type="checkbox"].ojf-switch { appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+  width: 34px; height: 18px; margin: 0; border-radius: 999px; cursor: pointer; position: relative;
+  background: transparent; border: 1.5px solid #c9d2de;
+  transition: border-color .18s ease; }
+input[type="checkbox"].ojf-switch::before { content: ''; position: absolute; left: 2.5px; top: 50%;
+  width: 10px; height: 10px; border-radius: 50%; background: #c9d2de; transform: translateY(-50%);
+  transition: left .18s ease, background .18s ease; }
+input[type="checkbox"].ojf-switch:checked { border-color: #1b75bb; }
+input[type="checkbox"].ojf-switch:checked::before { left: calc(100% - 13px); background: #1b75bb; }
+.half4 { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* ── 右下角缩放手柄（拖动调整窗口宽高） ── */
+.ojf-grip {
+  position: absolute; right: 1px; bottom: 1px; width: 20px; height: 20px;
+  cursor: nwse-resize; touch-action: none; z-index: 10;
+  background: linear-gradient(135deg,
+    transparent 0 7px, #9aa2b1 7px 8.8px, transparent 8.8px 12px,
+    #9aa2b1 12px 13.8px, transparent 13.8px 17px, #9aa2b1 17px 18.8px, transparent 18.8px);
+  border-bottom-right-radius: 12px;
+}
+.ojf-grip:hover {
+  background: linear-gradient(135deg,
+    transparent 0 7px, #1b75bb 7px 8.8px, transparent 8.8px 12px,
+    #1b75bb 12px 13.8px, transparent 13.8px 17px, #1b75bb 17px 18.8px, transparent 18.8px);
+}
+
+/* ── 题目表（题号 / pid / 题目地址，每行一格，可增删） ── */
+.ojf-tgthead { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.ojf-tgthead .ojf-sec { margin: 0; }
+.ojf-tgthead .ojf-sp { flex: 1; }
+.ojf-tgthead .ojf-tgtcnt { color: #1b75bb; }
+.ojf-trow { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+.ojf-trow input {
+  border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 7px;
+  font: 12px inherit; color: #1f2937; background: #fff; min-width: 0;
+}
+.ojf-trow input:focus { outline: none; border-color: #1b75bb; }
+.ojf-tlbl { flex: 0 0 44px; text-align: center; }
+.ojf-tpid { flex: 0 0 64px; }
+.ojf-turl { flex: 1; color: #6b7280; font-size: 11px; }
+.ojf-tdel { flex: 0 0 auto; padding: 4px 8px; }
+/* 题目列表自身限高滚动：窗口大小不变，超出部分上下滑 */
+#ojfTgtRows {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+#ojfTgtRows::-webkit-scrollbar { width: 8px; }
+#ojfTgtRows::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+#ojfTgtRows::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* ── AI 设置：编号步骤 ── */
+.ojf-step { display: flex; gap: 8px; margin-top: 10px; }
+.ojf-step:first-of-type { margin-top: 0; }
+.ojf-n {
+  flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%;
+  background: #1b75bb; color: #fff; font-size: 11px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.ojf-stepb { flex: 1; min-width: 0; }
+.ojf-tip { font-size: 10.5px; color: #6b7280; margin-top: 5px; line-height: 1.55; }
+.ojf-link {
+  display: inline-block; font-size: 12px; font-weight: 600;
+  color: #1b75bb; margin-top: 4px; text-decoration: none;
+}
+.ojf-link:hover { text-decoration: underline; }

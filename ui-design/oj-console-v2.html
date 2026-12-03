@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-density="comfy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OJ 批量提交器 · 界面设计样品 v2（舒适版）</title>
+<style>
+/* ── 唯一改色入口：纸色 / 夜班，只换变量值，不换结构 ───────────── */
+:root{
+  --paper:#F4F3ED; --sheet:#FBFAF5; --sheet2:#FFFFFF;
+  --ink:#1E2823; --ink2:#4C5A51; --ink3:#8B958C;
+  --rule:#E3E4DB; --rule2:#CBD0C5;
+  --seal:#BE513B; --seal-soft:#FAECE7;
+  --ac:#227A52;   --ac-soft:#E6F2EA;
+  --ce:#74569A;   --ce-soft:#F1EBF8;
+  --tle:#A9791C;  --tle-soft:#F9EFD9;
+  --btn-off:#5C6A61; --btn-off-fg:#F4F3ED;
+  --mono:'Cascadia Mono','JetBrains Mono','Consolas','Menlo',monospace;
+  --sans:'Microsoft YaHei','PingFang SC','Segoe UI',system-ui,sans-serif;
+  --radius:4px; --row:52px; --fs:14px; --fs2:12px; --fss:11.5px; --gap:16px;
+}
+html[data-theme="night"]{
+  --paper:#151B1B; --sheet:#1C2424; --sheet2:#222C2B;
+  --ink:#E8EDE7; --ink2:#B0BCB3; --ink3:#7A8880;
+  --rule:#2C3736; --rule2:#3A4846;
+  --seal:#E8806A; --seal-soft:#3A2622;
+  --ac:#6BD3A0;   --ac-soft:#1D3329;
+  --ce:#C0A2E8;   --ce-soft:#2E273A;
+  --tle:#E6BC68;  --tle-soft:#352C1D;
+  --btn-off:#2E3A38; --btn-off-fg:#A9B6AE;
+}
+html[data-density="compact"]{ --row:40px; --fs:13px; --fs2:11.5px; --fss:11px; --gap:12px; }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs)/1.65 var(--sans);overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mono{font-family:var(--mono)}
+.spacer{flex:1}
+[hidden]{display:none !important}
+
+/* ── 骨架 ─────────────────────────────────────────────────────── */
+.app{height:100vh;display:flex;flex-direction:column}
+.titlebar{flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 var(--gap);
+  background:var(--sheet);border-bottom:1px solid var(--rule2);-webkit-app-region:drag}
+.titlebar *{-webkit-app-region:no-drag}
+.mark{width:22px;height:22px;border:2px solid var(--ink);border-radius:var(--radius);
+  display:grid;place-items:center;font:700 11px var(--mono);letter-spacing:-.04em}
+.brand{font-weight:600;font-size:14px;letter-spacing:.01em;white-space:nowrap}
+.crumb{font:var(--fs2) var(--mono);color:var(--ink3);border-left:1px solid var(--rule2);
+  padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40ch}
+.tbtn{font:var(--fs2) var(--mono);color:var(--ink2);border:1px solid var(--rule2);
+  padding:5px 10px;border-radius:var(--radius);white-space:nowrap}
+.tbtn:hover{background:var(--sheet2);color:var(--ink)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tselect{font:var(--fs2) var(--mono);color:var(--ink2);background:var(--sheet2);
+  border:1px solid var(--rule2);border-radius:var(--radius);padding:5px 8px}
+.win{display:flex;gap:16px;font:13px var(--mono);color:var(--ink3);margin-left:4px}
+.shell{flex:1;display:flex;min-height:0}
+.statusbar{flex:0 0 30px;display:flex;align-items:center;gap:20px;padding:0 var(--gap);
+  background:var(--sheet);border-top:1px solid var(--rule2);font:var(--fss) var(--mono);color:var(--ink3)}
+.statusbar b{color:var(--ink);font-weight:600}
+
+/* ── 左栏：状态前置，配置退居二线 ─────────────────────────────── */
+.rail{flex:0 0 224px;width:224px;display:flex;flex-direction:column;min-height:0;
+  background:var(--sheet);border-right:1px solid var(--rule2);overflow-y:auto}
+.rail .cap{font:var(--fss) var(--mono);color:var(--ink3);padding:18px 18px 7px;letter-spacing:.08em}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;text-align:left;
+  border-left:3px solid transparent;color:var(--ink2);font-size:var(--fs);min-height:40px}
+.nav:hover{background:var(--sheet2);color:var(--ink)}
+.nav:active{background:var(--rule)}
+.nav[aria-current="page"]{background:var(--sheet2);border-left-color:var(--ink);color:var(--ink);font-weight:600}
+.nav .ico{font:13px var(--mono);width:16px;color:var(--ink3);text-align:center}
+.nav .st{margin-left:auto;font:var(--fss) var(--mono);color:var(--ink3)}
+.nav .st.ok{color:var(--ac)} .nav .st.warn{color:var(--seal)}
+.rail-foot{margin-top:auto;border-top:1px solid var(--rule);padding:14px 18px 18px}
+.kv{display:flex;justify-content:space-between;font:var(--fss) var(--mono);color:var(--ink3);padding:3px 0}
+.kv b{font-weight:600;color:var(--ac)}
+.rail-alert{margin-top:12px;border-left:3px solid var(--seal);background:var(--seal-soft);
+  border-radius:0 var(--radius) var(--radius) 0;padding:10px 11px;font-size:var(--fs2);line-height:1.6;color:var(--ink2)}
+.rail-alert b{color:var(--seal);font-weight:600}
+.rail-alert .lnk{display:inline-block;margin-top:5px;color:var(--seal);border-bottom:1px solid var(--seal);font-size:var(--fss)}
+
+/* ── 主区 ─────────────────────────────────────────────────────── */
+.work{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--paper)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.view.scroll{overflow:auto;display:block;padding:26px 30px 60px}
+.view.scroll > *{max-width:1000px}
+
+/* 开工卡：一屏回答「能不能跑 / 跑哪些 / 怎么开始」 */
+.startcard{flex:0 0 auto;background:var(--sheet);border-bottom:1px solid var(--rule2);padding:var(--gap) 20px}
+.start-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > label{font:var(--fss) var(--mono);color:var(--ink3)}
+.field .val{display:flex;align-items:center;gap:8px;font-size:var(--fs);font-weight:600;white-space:nowrap}
+.field .val select{font:var(--fs) var(--sans);font-weight:600;background:var(--sheet2);
+  border:1px solid var(--rule2);border-radius:var(--radius);padding:6px 9px}
+.field .val .sub{font:var(--fs2) var(--mono);color:var(--ink3);font-weight:400}
+.precheck{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.chk{display:flex;align-items:center;gap:6px;font:var(--fs2) var(--mono);color:var(--ink2);white-space:nowrap}
+.chk .d{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.chk .d.bad{background:var(--seal)} .chk .d.off{background:var(--ink3)}
+.btn-go{background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  border-radius:var(--radius);padding:11px 24px;font-weight:600;font-size:var(--fs);white-space:nowrap}
+.btn-go:hover:not(:disabled){background:var(--ink2);border-color:var(--ink2)}
+.btn-go:active:not(:disabled){transform:translateY(1px)}
+.btn-go:disabled{opacity:1;background:var(--btn-off);border-color:var(--btn-off);color:var(--btn-off-fg)}
+.btn-quiet{font-size:var(--fs2);color:var(--ink2);border:1px solid var(--rule2);
+  padding:9px 14px;border-radius:var(--radius);white-space:nowrap}
+.btn-quiet:hover:not(:disabled){background:var(--sheet2);color:var(--ink)}
+.btn-quiet:active:not(:disabled){transform:translateY(1px)}
+.btn-danger{color:var(--seal);border-color:var(--seal)}
+.btn-text{color:var(--seal);border-bottom:1px solid var(--seal);font-size:var(--fs2);padding-bottom:1px}
+.btn-text:hover{font-weight:600}
+.keywarn{display:flex;align-items:center;gap:9px;margin-top:13px;padding:8px 11px;
+  border:1px solid var(--tle);border-left:3px solid var(--tle);background:var(--tle-soft);
+  border-radius:0 var(--radius) var(--radius) 0;font-size:var(--fs2);color:var(--ink);line-height:1.55}
+.keywarn .tag{font:600 var(--fss) var(--mono);color:var(--tle);white-space:nowrap}
+
+/* 运行条：常驻，只显示「现在到哪了」 */
+.runbar{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:11px 20px;
+  border-bottom:1px solid var(--rule2);background:var(--sheet2)}
+.runmeta{font:var(--fs2) var(--mono);color:var(--ink3);line-height:1.5;white-space:nowrap}
+.runmeta b{display:block;font:600 17px var(--mono);color:var(--ink);letter-spacing:-.01em}
+.progress{flex:1;min-width:120px;max-width:280px;height:6px;background:var(--rule);border-radius:99px;overflow:hidden}
+.progress > i{display:block;height:100%;width:55%;background:var(--ac);border-radius:99px}
+.runbar .acts{display:flex;gap:8px;margin-left:auto}
+
+/* 状态提示条：机器处理完的结果，不弹窗、不请求人工 */
+.notice{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:9px 20px;
+  border-bottom:1px solid var(--rule);font-size:var(--fs2);background:var(--sheet2)}
+.notice .flag{font:600 var(--fss) var(--mono);padding:2px 8px;border:1px solid currentColor;
+  border-radius:var(--radius);white-space:nowrap}
+.notice .txt{color:var(--ink2);line-height:1.55}
+.notice .txt b{color:var(--ink);font-weight:600}
+.notice.info{background:var(--ac-soft)} .notice.info .flag,.notice.info .lnk{color:var(--ac)}
+.notice.warn{background:var(--tle-soft)} .notice.warn .flag,.notice.warn .lnk{color:var(--tle)}
+.notice.stop{background:var(--seal-soft);border-bottom-color:var(--seal)}
+.notice.stop .flag,.notice.stop .lnk{color:var(--seal)}
+.notice .lnk{margin-left:auto;white-space:nowrap;border-bottom:1px solid currentColor;font:var(--fss) var(--mono)}
+
+/* 逐题回执表 */
+.queue{flex:1;min-height:0;overflow:auto}
+.qhead,.qrow{display:grid;
+  grid-template-columns:44px minmax(150px,1.4fr) 274px 88px 54px 92px 66px;
+  align-items:center;gap:12px;padding:0 20px}
+.qhead{position:sticky;top:0;z-index:2;height:34px;background:var(--sheet);
+  border-bottom:1px solid var(--rule2);font:var(--fss) var(--mono);color:var(--ink3);white-space:nowrap}
+.qhead .sortable{cursor:pointer} .qhead .sortable:hover{color:var(--ink)}
+.qrow{min-height:var(--row);border-bottom:1px solid var(--rule);background:var(--sheet2);
+  cursor:pointer;transition:background .12s}
+.qrow:nth-child(even){background:var(--sheet)}
+.qrow:hover{background:var(--paper)}
+.qrow[aria-selected="true"]{box-shadow:inset 3px 0 0 var(--seal);background:var(--seal-soft)}
+.qrow.is-current{box-shadow:inset 3px 0 0 var(--ac)}
+.qrow.is-current[aria-selected="true"]{box-shadow:inset 3px 0 0 var(--seal)}
+.qrow.is-skip{color:var(--ink3)}
+.letter{font:600 19px var(--mono);letter-spacing:-.02em}
+.pname{font-size:var(--fs);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pname small{display:block;font:var(--fss) var(--mono);color:var(--ink3);margin-top:1px;font-weight:400}
+.stages{display:flex;gap:4px;align-items:center}
+.st{width:50px;height:23px;display:grid;place-items:center;border:1px solid var(--rule2);
+  border-radius:var(--radius);font:var(--fss) var(--mono);color:var(--ink3);background:transparent}
+.st.done{background:var(--sheet2);border-color:var(--ink);color:var(--ink);font-weight:600}
+.st.now{background:var(--seal);border-color:var(--seal);color:var(--paper);font-weight:600}
+.st.fail{border-color:var(--seal);color:var(--seal);background:var(--seal-soft)}
+.st.skip{background:repeating-linear-gradient(45deg,transparent,transparent 4px,var(--rule) 4px,var(--rule) 5px);border-style:dashed}
+.st.wait{border-style:dashed}
+.verdict{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid currentColor;
+  border-radius:var(--radius);font:600 var(--fs2) var(--mono);letter-spacing:.02em;white-space:nowrap}
+.v-ac{color:var(--ac);background:var(--ac-soft)}
+.v-wa{color:var(--seal);background:var(--seal-soft)}
+.v-ce{color:var(--ce);background:var(--ce-soft)}
+.v-tle{color:var(--tle);background:var(--tle-soft)}
+.v-wait{color:var(--ink3);border-style:dashed;background:transparent;font-weight:400}
+.v-skip{color:var(--ink3);background:transparent;border-style:dashed;font-weight:400}
+.num{font:var(--fs2) var(--mono);color:var(--ink2);text-align:right}
+.num.dim{color:var(--ink3)}
+.tries{font:var(--fs2) var(--mono);color:var(--ink2);text-align:center}
+.queue-tail{padding:18px 20px;text-align:center;font:var(--fss) var(--mono);color:var(--ink3);
+  border-bottom:1px solid var(--rule);background:var(--paper)}
+.empty{padding:52px 20px;text-align:center;color:var(--ink3)}
+.empty .frame{display:inline-block;border:1px dashed var(--rule2);border-radius:var(--radius);
+  padding:26px 38px;font:var(--fs2) var(--mono);line-height:1.9}
+.empty b{display:block;color:var(--ink2);font-size:var(--fs);font-family:var(--sans);font-weight:600;margin-bottom:6px}
+
+/* 底部详情 */
+.detail{flex:0 0 196px;display:flex;flex-direction:column;border-top:1px solid var(--rule2);background:var(--sheet)}
+.detail.collapsed{flex-basis:40px}
+.tabs{display:flex;align-items:center;gap:2px;flex:0 0 40px;border-bottom:1px solid var(--rule2);padding:0 14px}
+.tab{padding:0 13px;height:39px;font-size:var(--fs2);color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink2)} .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--seal);font-weight:600}
+.tab .n{font:var(--fss) var(--mono);margin-left:5px;color:var(--seal)}
+.detail-body{flex:1;min-height:0;display:flex}
+.pane{flex:1;min-width:0;overflow:auto;padding:12px 18px;
+  font:var(--fs2)/1.75 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.pane .t{color:var(--ink3)} .pane .ok{color:var(--ac)} .pane .bad{color:var(--seal)}
+.pane .wn{color:var(--tle)} .pane .hl{color:var(--ink);font-weight:600}
+.side{flex:0 0 224px;border-left:1px solid var(--rule2);padding:12px 16px;overflow:auto;background:var(--sheet2)}
+.side h4{margin:0 0 9px;font:600 var(--fss) var(--mono);color:var(--ink3);letter-spacing:.06em}
+.side .kv b{color:var(--ink2)}
+.side .note{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-size:var(--fs2);line-height:1.6;color:var(--ink3)}
+
+/* ── 设置视图 ─────────────────────────────────────────────────── */
+.page-head{margin-bottom:22px}
+.page-head h1{margin:0 0 8px;font:600 24px/1.35 var(--mono);letter-spacing:-.02em}
+.page-head p{margin:0;color:var(--ink2);font-size:var(--fs);line-height:1.75;max-width:80ch}
+.group{background:var(--sheet);border:1px solid var(--rule2);border-radius:var(--radius);margin-bottom:14px}
+.group > summary{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;list-style:none;font-weight:600}
+.group > summary::-webkit-details-marker{display:none}
+.group > summary .chev{font:12px var(--mono);color:var(--ink3)}
+.group > summary .gst{margin-left:auto;font:var(--fss) var(--mono);color:var(--ac)}
+.group > summary .gst.warn{color:var(--seal)}
+.group .body{border-top:1px solid var(--rule);padding:16px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.f{display:flex;flex-direction:column;gap:6px;font:var(--fss) var(--mono);color:var(--ink3)}
+.f input,.f select{font:var(--fs2) var(--mono);color:var(--ink);background:var(--sheet2);
+  border:1px solid var(--rule2);border-radius:var(--radius);padding:8px 10px;outline:none;width:100%}
+.f input:focus,.f select:focus{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.f .tip{font:var(--fss) var(--sans);color:var(--ink3);line-height:1.55}
+.f.wide{grid-column:1/-1}
+.group .body .hintline{grid-column:1/-1;font-size:var(--fs2);color:var(--ink3);line-height:1.7;
+  border-top:1px dashed var(--rule);padding-top:12px}
+.badge-key{color:var(--tle);font-weight:600}
+
+/* ── 设计说明视图 ─────────────────────────────────────────────── */
+.spec h2{font:600 15px var(--mono);margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule2)}
+.spec p,.spec li{font-size:var(--fs);line-height:1.8;color:var(--ink2)}
+.spec strong{color:var(--ink);font-weight:600}
+.spec code{font:var(--fs2) var(--mono);background:var(--sheet2);border:1px solid var(--rule);
+  padding:1px 5px;border-radius:3px;color:var(--ink)}
+.spec a{color:var(--seal);text-decoration:none;border-bottom:1px solid currentColor}
+.spec-t{width:100%;border-collapse:collapse;font-size:var(--fs2);margin-top:10px}
+.spec-t th,.spec-t td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.65}
+.spec-t th{font:var(--fss) var(--mono);color:var(--ink3);background:var(--sheet);font-weight:400;white-space:nowrap}
+.spec-t td{color:var(--ink2)} .spec-t td:first-child{font-family:var(--mono);color:var(--ink)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sw{width:112px;border:1px solid var(--rule2);border-radius:var(--radius);overflow:hidden;background:var(--sheet2)}
+.sw i{display:block;height:38px}
+.sw span{display:block;padding:6px 8px;font:var(--fss) var(--mono);color:var(--ink2);line-height:1.5}
+.callout{margin-top:14px;border-left:3px solid var(--seal);background:var(--seal-soft);
+  padding:13px 16px;border-radius:0 var(--radius) var(--radius) 0;font-size:var(--fs);line-height:1.75;color:var(--ink2)}
+.callout b{color:var(--seal)}
+
+/* ── 响应式：结构变化，不是拉伸 ───────────────────────────────── */
+@media(max-width:1180px){
+  .qhead,.qrow{grid-template-columns:40px minmax(130px,1.4fr) 250px 82px 50px 60px;gap:10px;padding:0 16px}
+  .qhead .c-id,.qrow .c-id{display:none}
+  .side{display:none}
+  .st{width:46px}
+}
+@media(max-width:900px){
+  .rail{flex-basis:58px;width:58px}
+  .rail .cap,.nav span:not(.ico),.rail-foot{display:none}
+  .nav{justify-content:center;padding:11px 0}
+  .qhead,.qrow{grid-template-columns:34px minmax(120px,1.5fr) 78px;gap:9px;padding:0 12px}
+  .qhead .c-st,.qrow .stages,.qhead .c-try,.qrow .tries,.qhead .c-time,.qrow .c-time{display:none}
+  .crumb,.win{display:none}
+  .start-top{gap:12px}
+  .precheck{margin-left:0;width:100%}
+  .btn-go{padding:11px 18px}
+  .titlebar{gap:8px}
+  .view.scroll{padding:20px 18px 50px}
+  .detail{flex-basis:190px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body data-scene="running">
+<div class="app">
+
+  <!-- 标题栏 -->
+  <header class="titlebar">
+    <div class="mark">OJ</div>
+    <div class="brand">OJ 批量提交器</div>
+    <div class="crumb">39.106.228.241 / cid 3085 · 25工单6截止</div>
+    <div class="spacer"></div>
+    <select class="tselect" id="sceneSel" aria-label="演示状态">
+      <option value="running">演示：运行中</option>
+      <option value="empty">演示：空数据</option>
+      <option value="blocked">演示：会话阻断</option>
+      <option value="done">演示：本轮完成</option>
+    </select>
+    <button class="tbtn" id="themeBtn" aria-pressed="false" title="切换纸色 / 夜班">纸色</button>
+    <button class="tbtn" id="densityBtn" aria-pressed="false" title="切换舒适 / 紧凑密度">舒适</button>
+    <div class="win" aria-hidden="true"><span>—</span><span>□</span><span>×</span></div>
+  </header>
+
+  <div class="shell">
+    <!-- 左栏 -->
+    <aside class="rail">
+      <div class="cap">本次运行</div>
+      <button class="nav" data-view="desk" aria-current="page"><span class="ico">◧</span><span>工作台</span><span class="st ok">●</span></button>
+      <button class="nav" data-view="desk" data-tab="log"><span class="ico">≡</span><span>运行回执</span></button>
+      <button class="nav" data-view="desk" data-tab="issue"><span class="ico">!</span><span>异常汇总</span><span class="st warn">2</span></button>
+      <div class="cap">配置</div>
+      <button class="nav" data-view="settings" data-group="g1"><span class="ico">⌁</span><span>连接与会话</span><span class="st ok">✓</span></button>
+      <button class="nav" data-view="settings" data-group="g2"><span class="ico">✦</span><span>模型与出解</span><span class="st ok">✓</span></button>
+      <button class="nav" data-view="settings" data-group="g3"><span class="ico">☷</span><span>题目范围</span><span class="st">8 题</span></button>
+      <button class="nav" data-view="settings" data-group="g4"><span class="ico">⚙</span><span>执行参数</span></button>
+      <div class="cap">关于</div>
+      <button class="nav" data-view="spec"><span class="ico">◇</span><span>设计说明</span></button>
+
+      <div class="rail-foot">
+        <div class="kv"><span>会话</span><b>有效 · 剩 04:12</b></div>
+        <div class="kv"><span>已提交 / AC</span><b>12 / 9</b></div>
+        <div class="kv"><span>未通过 / 跳过</span><span>2 / 2</span></div>
+        <div class="rail-alert">
+          <b>H 题 Not Invited!</b><br />取不到题面，已自动跳过并写入日志，下轮继续尝试，不产生无效提交。
+          <span class="lnk">查看异常 →</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主区 -->
+    <main class="work">
+
+      <!-- ░░ 视图：工作台 ░░ -->
+      <section class="view" id="view-desk" aria-label="工作台">
+        <!-- 开工卡 -->
+        <div class="startcard">
+          <div class="start-top">
+            <div class="field">
+              <label>作业 / 比赛</label>
+              <div class="val">
+                <select id="contestSel" aria-label="选择作业">
+                  <option>cid 3085 · 25工单6截止</option>
+                  <option>cid 3241 · 链表专题</option>
+                  <option>cid 3090 · 期中测验</option>
+                </select>
+                <button class="btn-quiet" id="btnRefresh" title="重新读取作业列表">↻</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>提交范围</label>
+              <div class="val">D – K <span class="sub">· 8 题 · pid 3–10</span></div>
+            </div>
+            <div class="field">
+              <label>提交口径</label>
+              <div class="val mono" style="font-size:var(--fs2);font-weight:400">C++ · raw</div>
+            </div>
+            <div class="precheck">
+              <span class="chk"><i class="d"></i>会话有效</span>
+              <span class="chk"><i class="d"></i>模型就绪</span>
+              <span class="chk"><i class="d"></i>题目已解锁</span>
+              <button class="btn-quiet" id="btnTest" title="提交前跑一遍预检">预检</button>
+            </div>
+            <button class="btn-go" id="btnRun">开始提交</button>
+          </div>
+          <div class="keywarn">
+            <span class="tag">KEY 提醒</span>
+            <span>界面填写的 API Key 会<b>明文</b>保存在本机配置（leveldb）。留空则走环境变量 <code class="mono">LLM_API_KEY / DEEPSEEK_API_KEY / GLM_API_KEY</code>，不落盘但需桌面版启动时变量已存在。</span>
+          </div>
+        </div>
+
+        <!-- 运行条 -->
+        <div class="runbar" id="runbar">
+          <div class="runmeta"><b id="runClock">04:12</b><span id="runStep">第 6 / 11 题 · 当前 F</span></div>
+          <div class="progress" aria-label="本轮进度"><i id="progressBar"></i></div>
+          <div class="runmeta" id="runHint">下次轮询 3s · 判题机忙</div>
+          <div class="acts">
+            <button class="btn-quiet" id="btnPause">暂停提交</button>
+            <button class="btn-quiet btn-danger" id="btnStop">停止</button>
+          </div>
+        </div>
+
+        <!-- 状态条（四态） -->
+        <div class="notice info" id="notice-running">
+          <span class="flag">已自动处理</span>
+          <span class="txt"><b>H 题</b>取不到题面（Not Invited!）→ 已跳过并写日志，下轮自动重试；<b>E 题</b>第 2 次生成与上一版相同 → 已跳过提交，交了也是同一个判决。</span>
+          <span class="lnk">查看异常 →</span>
+        </div>
+        <div class="notice warn" id="notice-done" hidden>
+          <span class="flag">本轮完成</span>
+          <span class="txt">提交 12 · <b>AC 9</b> · 未通过 2 · 跳过 2，用时 07:38。未通过的题已记入日志，下一轮会自动换思路重试。</span>
+          <span class="lnk">导出日志 →</span>
+        </div>
+        <div class="notice stop" id="notice-blocked" hidden>
+          <span class="flag">会话失效</span>
+          <span class="txt"><b>submit.php 返回 500(0 字节)</b> → 机器正在自动重取 PHPSESSID 并复检，期间不产生任何提交。无需操作。</span>
+          <span class="lnk">查看日志 →</span>
+        </div>
+
+        <!-- 逐题回执 -->
+        <div class="queue" id="queue">
+          <div class="qhead">
+            <span>题</span><span>题目 / pid</span>
+            <span class="c-st">推进阶段</span>
+            <span class="sortable">判决 ⇅</span><span class="c-try sortable">尝试 ⇅</span>
+            <span class="c-id">提交号</span><span class="c-time sortable">耗时 ⇅</span>
+          </div>
+          <div id="rows"></div>
+          <div class="queue-tail">本批 8 题　·　A / B / C 不在范围　·　上面每一行都是一次提交回执，点行看详情</div>
+          <div class="empty" id="emptyState" hidden>
+            <div class="frame"><b>这批没有可提交的题</b>检查一下 cid，或把范围改成 D–K。<br />机器不会为了凑数去提交空白代码。</div>
+          </div>
+        </div>
+
+        <!-- 详情 -->
+        <div class="detail" id="detail">
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" data-pane="ai" aria-selected="true">AI 输出 <span class="n">F</span></button>
+            <button class="tab" role="tab" data-pane="verdict" aria-selected="false">判决详情 <span class="n">E</span></button>
+            <button class="tab" role="tab" data-pane="log" aria-selected="false">运行日志</button>
+            <button class="tab" role="tab" data-pane="issue" aria-selected="false">异常汇总 <span class="n">2</span></button>
+            <span class="spacer"></span>
+            <button class="tbtn" id="btnFollow" aria-pressed="true" style="margin-right:6px">自动跟随</button>
+            <button class="tbtn" id="btnFold" aria-pressed="false">收起 ⌄</button>
+          </div>
+          <div class="detail-body" id="detailBody">
+            <div class="pane" id="pane"></div>
+            <div class="side">
+              <h4>当前题 / F · pid 5</h4>
+              <div class="kv"><span>长度</span><b>1,842 字</b></div>
+              <div class="kv"><span>格式</span><b>full · 整份程序</b></div>
+              <div class="kv"><span>模型</span><b>deepseek-chat</b></div>
+              <div class="kv"><span>token</span><b>1,284 / 8,192</b></div>
+              <div class="kv"><span>用时</span><b>12.0s</b></div>
+              <div class="note">生成后先按题面样例自检；不合规的代码不会被提交。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ░░ 视图：设置 ░░ -->
+      <section class="view scroll" id="view-settings" hidden aria-label="设置">
+        <div class="page-head">
+          <h1>设置</h1>
+          <p>首屏只留「能不能跑 / 跑哪些 / 怎么开始」，30 多个参数收进这里，按分组折叠。每个分组右侧常驻状态，出问题时从工作台一键直达，不用层层翻找。落地时保留全部原有 DOM id，只换外层容器。</p>
+        </div>
+
+        <details class="group" id="g1" open>
+          <summary><span class="chev">▾</span>① 连接与会话<span class="gst">已就绪</span></summary>
+          <div class="body">
+            <label class="f">站点地址<input value="http://39.106.228.241" spellcheck="false" /></label>
+            <label class="f">作业号 cid<input value="3085" /></label>
+            <label class="f">作业密码<input type="password" value="" /><span class="tip">私有作业没密码看不了题；填好后自动解锁，会话内有效。</span></label>
+            <label class="f">PHPSESSID<input type="password" value="••••••••••••••••" /><span class="tip">优先用「浏览器登录」自动取；失效时机器自动重取并复检。</span></label>
+            <label class="f">状态页筛选用户<input placeholder="留空 = 用会话自身的提交" /></label>
+            <div class="hintline">预检判据：<code>submit.php</code> 返回 500(0 字节) 即会话失效。检测、重取、复检全程自动，界面只呈现结果。</div>
+          </div>
+        </details>
+
+        <details class="group" id="g2">
+          <summary><span class="chev">▸</span>② 模型与出解<span class="gst">已就绪</span></summary>
+          <div class="body">
+            <label class="f">base_url（OpenAI 兼容）<input value="https://api.deepseek.com" spellcheck="false" /></label>
+            <label class="f">模型名<input value="deepseek-chat" /></label>
+            <label class="f wide">API Key<input type="password" placeholder="留空走环境变量（推荐）" /><span class="tip badge-key">界面填写会明文落盘；留空不落盘，但需桌面版启动时环境变量已存在。</span></label>
+            <label class="f">温度<input value="0.2" /></label>
+            <label class="f">最大 token<input value="8192" /></label>
+            <label class="f">单次超时 s<input value="120" /></label>
+            <label class="f">未通过自动重试<select><option>3 次</option><option>2 次</option><option>不重试</option></select></label>
+            <label class="f">题面来源<select><option>抓 problem.php</option><option>跳过（盲写）</option></select></label>
+            <label class="f">提交前跑样例<input type="checkbox" checked style="width:auto" /></label>
+            <label class="f">跳过已 AC 的题<input type="checkbox" checked style="width:auto" /></label>
+            <label class="f">流式输出<select><option>开</option><option>关</option></select></label>
+            <label class="f wide">追加提示词<textarea rows="2" style="font:var(--fs2) var(--mono);background:var(--sheet2);border:1px solid var(--rule2);border-radius:4px;padding:8px;color:var(--ink)" placeholder="例：注意数据范围 1e9，用 long long"></textarea></label>
+          </div>
+        </details>
+
+        <details class="group" id="g3">
+          <summary><span class="chev">▸</span>③ 题目范围<span class="gst">8 题</span></summary>
+          <div class="body">
+            <label class="f">范围<input value="D – K" /></label>
+            <label class="f">pid 映射<input value="D:3 … K:10" /></label>
+            <div class="hintline">pid 留空按「字母序号 − 1」推算（本站 A=0，D=3 … K=10）。不确定题数就点「检查全部题数」，机器自己探测。</div>
+          </div>
+        </details>
+
+        <details class="group" id="g4">
+          <summary><span class="chev">▸</span>④ 执行参数<span class="gst">默认</span></summary>
+          <div class="body">
+            <label class="f">提交间隔 ms<input value="1500" /></label>
+            <label class="f">轮询间隔 ms<input value="3000" /></label>
+            <label class="f">等判决上限 s<input value="60" /></label>
+            <label class="f">网络重试次数<input value="2" /></label>
+            <label class="f">语言 ID<select><option>1 · C++</option><option>0 · C</option><option>6 · Python</option></select></label>
+            <label class="f">源码编码<select><option>raw（本站现行口径）</option><option>base64（已失效）</option></select></label>
+            <label class="f">演练模式<input type="checkbox" style="width:auto" /></label>
+          </div>
+        </details>
+      </section>
+
+      <!-- ░░ 视图：设计说明 ░░ -->
+      <section class="view scroll spec" id="view-spec" hidden aria-label="设计说明">
+        <div class="page-head">
+          <h1>判题回执台 · v2 舒适版</h1>
+          <p>这是给「OJ 批量提交器」重做的界面设计样品。目标不是更炫，而是<strong>更方便、更舒服</strong>：跑批时一屏看清「能不能跑、跑到第几题、卡在哪一环、机器替我处理了什么」，并且长时间盯着不累。沿用 v1 的纸色 / 夜班双主题与语义色体系，只改信息架构、密度和强调方式。</p>
+        </div>
+
+        <h2>一、旧界面的问题 → 这一版怎么改</h2>
+        <table class="spec-t">
+          <tr><th>原界面（6 张纵向卡片）</th><th>问题</th><th>v2 改法</th></tr>
+          <tr><td>①连接 ②AI ③题目 ④执行 ⑤结果 ⑥日志 全在一个滚动区</td><td>「开始提交」埋在第 4 屏；跑起来后看不到自己在第几题，要来回滚</td><td>拆成<strong>常驻三段</strong>：开工卡（预检+范围+开始）／逐题回执／可收起详情。全屏只有回执表滚动</td></tr>
+          <tr><td>30+ 个参数平铺</td><td>每次都要从上往下扫一遍，主次不分</td><td>首屏只留 3 项预检 + 范围 + 主按钮；参数收进「设置」，分组折叠并常驻状态</td></tr>
+          <tr><td>深色 + 蓝紫渐变、正文 12.5px / 辅助 10px</td><td>长时间盯跑批眼睛累，小字在 1080p 下要凑近看</td><td>正文 14px / 辅助 12px、行高 1.65、行高 52px；纸色更暖、夜班不用纯黑；提供<strong>舒适 / 紧凑</strong>两档密度</td></tr>
+          <tr><td>当前行整行染朱砂 + 持续脉冲</td><td>跑 10 分钟等于持续被红色警报刺激</td><td>当前行只用 3px 松绿左条；朱砂<strong>只给「要你处理」</strong>和异常标签，去掉常驻脉冲</td></tr>
+          <tr><td>五阶段是 30×20px 的 ✓ › ! – 符号格</td><td>要先学符号含义，点不中，也说不清卡在哪</td><td>换成<strong>带文字的阶段胶囊</strong>：题面 · 生成 · 体检 · 提交 · 判决，当前步高亮，点行看该步日志</td></tr>
+          <tr><td>失败时弹提示、等人确认</td><td>与「全流程零人工」冲突，也会打断跑批</td><td>界面只呈现<strong>机器已经做完的事</strong>：自动跳过 / 去重跳过 / 自动重取会话，附一条可跳转的日志，不弹窗、不请求确认</td></tr>
+          <tr><td>异常散落在日志里</td><td>跑完要翻日志才知道哪几题被跳过、为什么</td><td>左栏「异常汇总」+ 详情 tab 按类型聚合，点一条跳到对应题目</td></tr>
+        </table>
+
+        <h2>二、GitHub 上可借鉴的成熟做法（本轮核实）</h2>
+        <table class="spec-t">
+          <tr><th>项目</th><th>借什么结构 / 规范</th><th>不借什么</th></tr>
+          <tr><td><a href="https://github.com/Kong/insomnia" target="_blank">Kong/insomnia</a> · <a href="https://github.com/hoppscotch/hoppscotch" target="_blank">hoppscotch</a></td><td>Electron「左配置 / 中执行 / 下输出」三段式骨架</td><td>紫色渐变与圆角卡片皮</td></tr>
+          <tr><td><a href="https://github.com/buildkite/terminal-to-html" target="_blank">buildkite/terminal-to-html</a></td><td>日志分组折叠、自动跟随、次要输出压成紧凑行</td><td>终端 ANSI 黑绿配色</td></tr>
+          <tr><td><a href="https://github.com/felixmosh/bull-board" target="_blank">felixmosh/bull-board</a></td><td>任务状态与重试次数直接显示在行上，不做仪表盘卡片网格</td><td>Redis 仪表盘的彩色统计块</td></tr>
+          <tr><td><a href="https://github.com/ueberBrot/monque/blob/main/DESIGN.md" target="_blank">ueberBrot/monque · DESIGN.md</a></td><td>224px 侧栏规范、非零失败数标红、禁用操作必须给原因、相对时间 + 精确时间并列、返回列表保留筛选与排序</td><td>它自己的 Green 品牌色与 shadcn 组件库</td></tr>
+          <tr><td><a href="https://github.com/vvts-alpha/VERDICT/blob/main/docs/WEBUI_CONVENTIONS.md" target="_blank">VERDICT · WEBUI_CONVENTIONS</a></td><td>状态行用紧凑行内指标而非 stat cards；进度用分段色而非单色条；日志最新在上并限量；桌面与 Web 共用一套样式 token</td><td>它的站点树与评估业务模型</td></tr>
+          <tr><td><a href="https://github.com/vinicius741/ghost-runner" target="_blank">vinicius741/ghost-runner</a></td><td>实时日志流 + 按错误类型聚合的告警面板 + 深浅主题记忆</td><td>Playwright 业务与拖拽面板</td></tr>
+          <tr><td><a href="https://github.com/cpeditor/cpeditor" target="_blank">cpeditor</a> · <a href="https://github.com/hydro-dev/Hydro" target="_blank">Hydro</a></td><td>AC / WA / CE / TLE 领域术语与记录密度</td><td>任何一方的主题色</td></tr>
+          <tr><td><a href="https://github.com/catppuccin/catppuccin" target="_blank">catppuccin</a></td><td>「一套语义名 + 多套取值」的双主题变量组织方式</td><td>完整配色一套不取</td></tr>
+        </table>
+        <p>另有 <a href="https://github.com/akhil272/electron-shadcn-starter" target="_blank">electron-shadcn-starter</a>、<a href="https://github.com/canvascat/electron-vite-template" target="_blank">electron-vite-template</a> 这类 Electron 模板可作工程骨架参考；但本项目渲染进程是零依赖原生 DOM，且 CSP 为 <code>script-src 'self'</code>，<strong>不引 React / 组件库</strong>，避免打包与 CSP 复杂化。<a href="https://github.com/shadcn-ui/ui" target="_blank">shadcn/ui</a> 的圆角卡片 + 柔和阴影与「回执 / 日志 / 编号」的工具气质相反，明确不用。</p>
+
+        <h2>三、色板（唯一改色入口在 :root 与 html[data-theme="night"]）</h2>
+        <div class="swatches">
+          <div class="sw"><i style="background:#F4F3ED"></i><span>paper #F4F3ED</span></div>
+          <div class="sw"><i style="background:#FBFAF5"></i><span>sheet #FBFAF5</span></div>
+          <div class="sw"><i style="background:#1E2823"></i><span>ink #1E2823</span></div>
+          <div class="sw"><i style="background:#4C5A51"></i><span>ink2 #4C5A51</span></div>
+          <div class="sw"><i style="background:#BE513B"></i><span>seal #BE513B</span></div>
+          <div class="sw"><i style="background:#227A52"></i><span>AC #227A52</span></div>
+          <div class="sw"><i style="background:#74569A"></i><span>CE #74569A</span></div>
+          <div class="sw"><i style="background:#A9791C"></i><span>TLE #A9791C</span></div>
+        </div>
+        <p>颜色<strong>不是唯一判据</strong>：判决章一律带文字（AC / WA / CE / TLE / 等待 / 跳过），阶段胶囊带状态文字，色块一律配 1px 描边。朱砂只给「要你处理」，松绿只给 AC 与运行中。纸色与夜班下的正文、次级文字均满足 WCAG AA 4.5:1。</p>
+
+        <h2>四、字阶、密度与四态</h2>
+        <table class="spec-t">
+          <tr><th>角色</th><th>舒适档</th><th>紧凑档</th><th>字族</th></tr>
+          <tr><td>正文 / 表格主文</td><td>14px / 1.65</td><td>13px / 1.55</td><td>无衬线（人话：题目名、说明）</td></tr>
+          <tr><td>辅助 / 表头 / 时间戳</td><td>12px</td><td>11.5px</td><td>等宽（机器语汇：cid / pid / 提交号 / 日志）</td></tr>
+          <tr><td>回执行高</td><td>52px</td><td>40px</td><td>数值右对齐，等宽</td></tr>
+          <tr><td>圆角 / 间距</td><td colspan="2">4px 唯一圆角；4 / 8 倍数间距；点击区 ≥ 36×36px</td><td>细线分区，不嵌套卡片、不投影</td></tr>
+        </table>
+        <p>所有可交互元素具备 hover / focus-visible / active / disabled 四态，键盘焦点统一 2px 朱砂描边 + 2px offset；禁用态给得出原因（如「会话失效，正在自动重取」），不做沉默灰掉。页面四态：<strong>加载中</strong>用等宽骨架条、<strong>空数据</strong>给可执行下一步、<strong>阻断</strong>说明机器正在做什么、<strong>完成</strong>给汇总与导出。尊重 <code>prefers-reduced-motion</code>。</p>
+
+        <h2>五、零人工是硬约束</h2>
+        <div class="callout"><b>界面上不出现「请确认 / 是否继续 / 人工登记」。</b>识别失败 → 跳过该题 + 写日志 + 下轮自动重试；生成代码与上一版相同 → 直接跳过提交；会话失效 → 自动重取并预检复验。人只在两种情况下出手：<b>主动按「开始 / 暂停 / 停止」</b>，以及<b>事后翻日志复盘</b>。所有异常都以「已自动处理」的口吻呈现，不用持续红色警报制造焦虑。</div>
+
+        <h2>六、落地到现有工程</h2>
+        <p>① 重写 <code>electron/renderer/index.html</code> 时<strong>保留全部原有 DOM id</strong>（<code>app.js</code> 的 <code>CFG_KEYS</code> / <code>readCfgFromDOM</code> 靠 <code>$('id')</code> 取值），只换外层容器；② CSP 是 <code>script-src 'self'</code>，样品里的交互脚本落地时拆成独立 <code>.js</code> 文件；③ 保留 <code>_探针/gui-smoke.js</code> 自测，再按项目惯例 <code>_探针/rebuild-asar.js</code> → electron-builder → <code>_探针/deploy-desktop.js</code> 推到桌面实际运行的 <code>win-unpacked</code> 那份；④ 发布前 <code>npm test</code> 全绿。</p>
+        <p style="margin-top:26px;color:var(--ink3);font:var(--fss) var(--mono)">样品：ui-design/oj-console-v2.html　·　真实数据：cid 3085 / pid 3–10 / 提交号 4210327 / Not Invited! / 重试去重 / 跳过已 AC</p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span>提交 <b>12</b> · AC <b>9</b> · 未通过 2 · 跳过 2</span>
+    <span class="spacer"></span>
+    <span>轮询 3s · 网络 2.5s</span>
+    <span>语言 1 · C++ · raw</span>
+    <span>v1.0.0</span>
+  </footer>
+</div>
+<script src="oj-console-v2.js"></script>
+</body>
+</html>

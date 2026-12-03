@@ -1,0 +1,14 @@
+{
+  "formatMode": "function",
+  "formatVia": "llm",
+  "blanks": 0,
+  "marker": "",
+  "markerStyle": "none",
+  "samples": {
+    "input": "3 4",
+    "output": "7"
+  },
+  "missingFuncs": [],
+  "submitBodySha": "77a6d0f5a270af4f804a824e3af225cfcb75e8bfb5646297202d6f184768b65b",
+  "recordedAt": "2026-12-02T16:09:37.997Z"
+}

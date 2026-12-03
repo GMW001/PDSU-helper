@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "PDSU减负助手",
+  "version": "1.5.1",
+  "description": "自动答题、批量提交、失败自动重试的页面小助手。",
+  "permissions": ["storage", "cookies", "tabs", "offscreen"],
+  "host_permissions": [
+    "http://39.106.228.241/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://39.106.228.241/*"],
+      "js": ["floating.js"],
+      "css": ["floating.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "打开 PDSU减负助手",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["dashboard.html"],
+      "matches": ["http://39.106.228.241/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

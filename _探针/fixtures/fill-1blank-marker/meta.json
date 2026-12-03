@@ -1,0 +1,13 @@
+{
+  "id": "fill-1blank-marker",
+  "title": "单空位 + //pdsu-c1 成对标记",
+  "kind": "fill",
+  "source": "synthetic",
+  "verified": true,
+  "tags": [
+    "fill",
+    "marker",
+    "single-blank"
+  ],
+  "addedAt": "2026-12-03"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "three-blanks",
+  "title": "三空位：c1/c2/c3 各自成对",
+  "kind": "fill",
+  "source": "synthetic",
+  "verified": true,
+  "tags": [
+    "fill",
+    "multi-blank",
+    "marker-family"
+  ],
+  "addedAt": "2026-12-03"
+}

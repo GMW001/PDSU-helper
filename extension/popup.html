@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>PDSU减负助手</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { width: 260px; margin: 0; font: 13px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: #1f2937; background: #fff; }
+    .hd { padding: 14px 16px 10px; border-bottom: 1px solid #eef2f7; }
+    .hd b { font-size: 15px; color: #0b62d0; }
+    .hd p { margin: 4px 0 0; color: #6b7280; font-size: 12px; }
+    .body { padding: 12px 16px 16px; }
+    button { width: 100%; padding: 9px; border: 0; border-radius: 8px; background: #0b62d0; color: #fff; font-size: 13px; cursor: pointer; }
+    button:hover { background: #094faa; }
+    .tips { margin-top: 10px; color: #9ca3af; font-size: 11px; }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  </style>
+</head>
+<body>
+  <div class="hd">
+    <b>PDSU减负助手</b>
+    <p>AI 答题 · 自动判题 · 失败重试</p>
+  </div>
+  <div class="body">
+    <button id="open">打开 PDSU减负助手</button>
+    <button id="show" style="display:none; margin-top:8px; background:#16a34a;">显示悬浮助手</button>
+    <div class="tips">
+      <div><span class="dot" id="loginDot" style="background:#d1d5db"></span><span id="loginTxt">正在检测登录态…</span></div>
+      <div style="margin-top:6px">复刻桌面版全部逻辑；登录态直接沿用浏览器，无需复制 SID。</div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

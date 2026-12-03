@@ -1,0 +1,14 @@
+{
+  "formatMode": "fill",
+  "formatVia": "template",
+  "blanks": 3,
+  "marker": "//pdsu-c1",
+  "markerStyle": "marker",
+  "samples": {
+    "input": "1",
+    "output": "1"
+  },
+  "missingFuncs": [],
+  "submitBodySha": "e3c8b97705f7cd7c39740a9586483cf16e3256388fd6d6912e796d6ad1f0673c",
+  "recordedAt": "2026-12-02T16:09:38.004Z"
+}

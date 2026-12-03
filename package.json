@@ -1,0 +1,60 @@
+{
+  "name": "hustoj-desktop-submitter",
+  "productName": "OJ 批量提交器",
+  "version": "1.5.1",
+  "description": "HUSTOJ 批量提交 + 判决轮询 桌面版",
+  "main": "electron/main.js",
+  "author": "Your Name",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "cli": "node submit_all.js",
+    "pack": "electron-builder --win portable --x64",
+    "pack:dir": "electron-builder --win dir --x64",
+    "asar": "node _探针/rebuild-asar.js",
+    "deploy": "node _探针/release.js",
+    "test": "node tools/run-tests.js",
+    "build:ext": "node extension/build.js && node extension/make-icons.js",
+    "test:ext": "node _探针/browser-ext-e2e.js",
+    "bump": "node tools/version.js"
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.2",
+    "aes-js": "^3.1.2",
+    "buffer": "^6.0.3"
+  },
+  "build": {
+    "appId": "local.hustoj.submitter",
+    "productName": "OJ批量提交器",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "lib/**/*",
+      "submit_all.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OJ批量提交器-${version}.exe",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "unicode": true
+    }
+  },
+  "dependencies": {
+    "@electron/asar": "^4.3.1"
+  }
+}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>悬浮窗注入预览（假 OJ 页）</title>
+  <link rel="stylesheet" href="floating.css" />
+  <style>body{margin:0;font:14px/1.8 "Microsoft YaHei",sans-serif;background:#e8ecf3;min-height:100vh}
+  .fake{padding:40px 60px;color:#475569}h2{color:#1f2937}</style>
+</head>
+<body>
+  <div class="fake">
+    <h2>模拟 OJ 作业页面</h2>
+    <p>本页只用于本地预览悬浮窗（无 chrome.runtime，面板自动进入预览模式）。</p>
+    <p>真实环境中悬浮窗由 content_scripts 注入到 http://39.106.228.241/* 的每个页面。</p>
+  </div>
+  <script src="floating.js"></script>
+</body>
+</html>

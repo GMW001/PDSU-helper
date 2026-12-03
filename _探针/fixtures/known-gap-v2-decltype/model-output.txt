@@ -1,0 +1,3 @@
+//pdsu-c1
+int main(){ return decltype(n)(0); }
+//pdsu-c1

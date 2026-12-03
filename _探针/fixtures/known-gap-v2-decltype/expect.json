@@ -1,0 +1,13 @@
+{
+  "formatMode": "full",
+  "formatVia": "heuristic",
+  "blanks": 0,
+  "marker": "",
+  "markerStyle": "none",
+  "samples": null,
+  "missingFuncs": [
+    "decltype"
+  ],
+  "submitBodySha": "81dfdbe84508125edb01f918fb2dc71499b4df329e1f76d2d839ff1a50fed3ee",
+  "recordedAt": "2026-12-02T16:09:38.000Z"
+}

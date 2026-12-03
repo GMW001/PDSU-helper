@@ -1,0 +1,7 @@
+补全程序。
+```cpp
+int main(){
+  decltype(n) x;
+  return 0;
+}
+```

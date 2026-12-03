@@ -1,0 +1,12 @@
+{
+  "id": "function-mode",
+  "title": "只交函数：模型判定为 function",
+  "kind": "function",
+  "source": "synthetic",
+  "verified": true,
+  "tags": [
+    "function",
+    "llm-format"
+  ],
+  "addedAt": "2026-12-03"
+}

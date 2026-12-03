@@ -1,0 +1,12 @@
+{
+  "id": "no-sample-fill",
+  "title": "填空但题面没有样例（自检应跳过）",
+  "kind": "fill",
+  "source": "synthetic",
+  "verified": true,
+  "tags": [
+    "fill",
+    "no-sample"
+  ],
+  "addedAt": "2026-12-03"
+}

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PDSU减负助手 · 工作台</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --blue:#1b75bb; --blue-d:#155a90; --ink:#1f2937; --mut:#6b7280;
+      --line:#e5e7eb; --bg:#f3f4f8; --card:#fff; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
+      --head:#191f2d;
+    }
+    body { margin:0; font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+
+    /* ── 顶栏（深色，仿专业工具） ── */
+    header { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:10px;
+      padding:10px 18px; background:var(--head); color:#e5e9f2; box-shadow:0 1px 6px rgba(0,0,0,.25); }
+    header h1 { margin:0; font-size:15px; font-weight:700; letter-spacing:.5px; }
+    header .ver { font-size:11px; color:#9aa4bb; }
+    header .spacer { flex:1; }
+    header #runState { font-size:12px; color:#9aa4bb; }
+    header #runState.busy { color:#fbbf24; font-weight:600; }
+
+    /* ── 渐变横幅 ── */
+    .banner { max-width:1180px; margin:14px auto 0; padding:0 20px; }
+    .banner-in { border-radius:12px; padding:14px 20px; color:#fff; text-align:center;
+      background:linear-gradient(100deg,#1b75bb 0%,#2291d0 55%,#2e9bd6 100%); box-shadow:0 4px 14px rgba(27,117,187,.25); }
+    .banner-in .bt { font-size:15px; font-weight:700; letter-spacing:.5px; }
+    .banner-in .bs { font-size:12px; opacity:.92; margin-top:3px; }
+    .banner-in .bf { font-size:11px; opacity:.8; margin-top:6px; }
+
+    /* ── 标签页 ── */
+    .tabs-wrap { max-width:1180px; margin:12px auto 0; padding:0 20px; }
+    .tabs { display:flex; gap:4px; background:#fff; border:1px solid var(--line); border-radius:10px 10px 0 0;
+      padding:6px 8px 0; overflow-x:auto; }
+    .tab-btn { border:0; background:none; padding:9px 16px; font:600 13px inherit; color:var(--mut);
+      cursor:pointer; border-radius:8px 8px 0 0; border-bottom:2.5px solid transparent; white-space:nowrap; }
+    .tab-btn:hover { color:var(--blue); background:#f6f8ff; }
+    .tab-btn.on { color:var(--blue); border-bottom-color:var(--blue); background:#f6f8ff; }
+    .tab-btn .bdg { display:inline-block; min-width:16px; text-align:center; font-size:10.5px; padding:0 5px;
+      border-radius:9px; background:#eef2ff; color:var(--blue); margin-left:4px; }
+    .tab-pane { display:none; background:#fff; border:1px solid var(--line); border-top:0;
+      border-radius:0 0 10px 10px; padding:16px 18px; }
+    .tab-pane.on { display:block; }
+
+    /* ── 通用控件 ── */
+    .btn { border:0; border-radius:7px; padding:8px 14px; font-size:13px; cursor:pointer; color:#fff; background:var(--blue); }
+    .btn:hover { background:var(--blue-d); }
+    .btn:disabled { background:#9db4d4; cursor:not-allowed; }
+    .btn.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+    .btn.ghost:hover { background:#f0f6ff; }
+    .btn.stop { background:var(--err); }
+    .btn.sm { padding:5px 10px; font-size:12px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+    .card h2 { margin:0 0 12px; font-size:14px; color:#111827; display:flex; align-items:center; gap:8px; }
+    .card h2 .n { display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center;
+      background:#eef4ff; color:var(--blue); border-radius:50%; font-size:11px; }
+    .row { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    .fld { display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px; }
+    .fld label { color:var(--mut); font-size:12px; }
+    .unit { color:var(--mut); font-size:12px; user-select:none; }
+    input[type=text], input[type=password], input[type=number], select {
+      width:100%; padding:7px 9px; border:1px solid #d1d5db; border-radius:6px; font:13px inherit; background:#fff; color:var(--ink); }
+    input:focus, select:focus { outline:2px solid #bfdbfe; border-color:var(--blue); }
+    .chk { display:flex; align-items:center; gap:6px; color:var(--ink); font-size:12.5px; cursor:pointer; }
+    /* ── 极简线条开关：细线轮廓轨道 + 实心圆滑块，开启仅变色不填充 ── */
+    input[type=checkbox].switch { appearance:none; -webkit-appearance:none; flex:0 0 auto;
+      width:38px; height:20px; margin:0; border-radius:999px; cursor:pointer; position:relative;
+      background:transparent; border:1.6px solid #c9d2de;
+      transition:border-color .18s ease; }
+    input[type=checkbox].switch::before { content:''; position:absolute; left:3px; top:50%;
+      width:12px; height:12px; border-radius:50%; background:#c9d2de; transform:translateY(-50%);
+      transition:left .18s ease, background .18s ease; }
+    input[type=checkbox].switch:checked { border-color:#1b75bb; }
+    input[type=checkbox].switch:checked::before { left:calc(100% - 15px); background:#1b75bb; }
+    .hint { color:var(--mut); font-size:11.5px; }
+    .status { display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:8px; font-size:12.5px; margin-bottom:12px; }
+    .status.ok { background:#ecfdf5; color:#065f46; }
+    .status.bad { background:#fef2f2; color:#991b1b; }
+    .status.wait { background:#fffbeb; color:#92400e; }
+    .status .dot { width:9px;height:9px;border-radius:50%; }
+    .status.ok .dot{background:var(--ok)} .status.bad .dot{background:var(--err)} .status.wait .dot{background:var(--warn)}
+
+    /* ── 进度卡（仿参考工具的「当前任务」） ── */
+    .taskcard { display:flex; gap:18px; align-items:stretch; background:#fff; border:1px solid var(--line);
+      border-radius:10px; padding:14px 18px; margin-bottom:14px; }
+    .taskcard .tmain { flex:1; min-width:0; }
+    .taskcard .tlabel { color:var(--mut); font-size:12px; }
+    .taskcard .ttitle { font-size:16px; font-weight:700; margin:2px 0 6px; }
+    .taskcard .tsub { color:var(--mut); font-size:12px; margin-bottom:10px; }
+    .taskcard .tpct { flex:0 0 auto; text-align:right; font-size:26px; font-weight:800; color:var(--blue); align-self:center; }
+    .bar { height:10px; background:#eef1f6; border-radius:6px; overflow:hidden; }
+    .bar .fill { height:100%; width:0%; border-radius:6px; transition:width .4s ease;
+      background:linear-gradient(90deg,#1b75bb,#2e9bd6); }
+    .bar .fill.done { background:linear-gradient(90deg,#16a34a,#4ade80); }
+    .stats { display:flex; gap:14px; margin-top:9px; flex-wrap:wrap; }
+    .stat { font-size:12px; color:var(--mut); }
+    .stat b { color:var(--ink); font-size:13px; }
+    .stat b.good { color:var(--ok); } .stat b.bad { color:var(--err); }
+
+    /* ── 日志与结果 ── */
+    .log { background:#0e1420; color:#cbd5e1; border-radius:8px; padding:12px 14px; height:300px; overflow:auto;
+      font:12px/1.7 "SFMono-Regular",Consolas,"Liberation Mono",monospace; white-space:pre-wrap; word-break:break-all; }
+    .log .t { color:#64748b; } .log .wn{ color:#fbbf24 } .log .er{ color:#f87171 } .log .ok{ color:#4ade80 } .log .info{ color:#7dd3fc }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+    th { color:var(--mut); font-weight:600; background:#f9fafb; }
+    .v-ok{ color:var(--ok); font-weight:600 } .v-bad{ color:var(--err) } .v-wait{ color:var(--warn) }
+    .pill { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:#eef4ff; color:var(--blue); }
+    .foot { color:var(--mut); font-size:11.5px; margin-top:8px; }
+    details summary { cursor:pointer; color:var(--mut); font-size:12px; }
+    .saved { color:var(--ok); font-size:12px; }
+    .wstep { display:flex; gap:9px; align-items:flex-start; margin-bottom:11px; }
+    .wstep .wn { flex:0 0 22px; height:22px; display:flex; align-items:center; justify-content:center;
+      background:var(--blue); color:#fff; border-radius:50%; font-size:12px; font-weight:700; }
+    .wstep .wbody { flex:1; min-width:0; }
+    .wtip { color:var(--mut); font-size:11.5px; line-height:1.6; margin-top:4px; }
+    .wlink { display:inline-block; margin-top:4px; font-size:12px; color:var(--blue); text-decoration:none; }
+    .wlink:hover { text-decoration:underline; }
+    .keyrow { display:flex; gap:6px; }
+    .keyrow input { flex:1; min-width:0; }
+    .keyrow button { flex:0 0 auto; white-space:nowrap; }
+
+    /* ── 使用说明 ── */
+    .help h3 { margin:14px 0 6px; font-size:13.5px; color:#111827; }
+    .help p, .help li { font-size:12.5px; color:#374151; line-height:1.8; }
+    .help code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:12px; }
+    .help .qa { margin-bottom:10px; }
+    .help .qa b { color:#111827; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>PDSU减负助手</h1>
+  <span class="ver">浏览器版 v1.5.1</span>
+  <span class="spacer"></span>
+  <span id="runState">空闲</span>
+  <button id="btnStop" class="btn stop sm" disabled>停止</button>
+</header>
+
+<div class="banner"><div class="banner-in">
+  <div class="bt">🫧 PDSU减负助手 · 全自动答题</div>
+  <div class="bs">自动答题 · 自动提交 · 失败自动重试 · 已 AC 自动跳过</div>
+  <div class="bf">HUSTOJ 专用 · 复用浏览器登录 · Key 只存本机</div>
+</div></div>
+
+<div class="tabs-wrap">
+  <div class="tabs" id="tabNav">
+    <button class="tab-btn on" data-tab="home">🏠 主页日志</button>
+    <button class="tab-btn" data-tab="task">⚙️ 任务配置</button>
+    <button class="tab-btn" data-tab="ai">🤖 AI 配置</button>
+    <button class="tab-btn" data-tab="help">📖 使用说明</button>
+  </div>
+
+  <!-- ═══ Tab 1：主页日志 ═══ -->
+  <div class="tab-pane on" id="pane-home">
+    <div class="taskcard">
+      <div class="tmain">
+        <div class="tlabel">当前任务</div>
+        <div class="ttitle" id="taskTitle">暂无任务</div>
+        <div class="tsub" id="taskSub">等待任务开始</div>
+        <div class="bar"><div class="fill" id="taskFill"></div></div>
+        <div class="stats">
+          <span class="stat">题数 <b id="statTotal">—</b></span>
+          <span class="stat">已出判决 <b id="statFinal">—</b></span>
+          <span class="stat">AC <b id="statAc" class="good">—</b></span>
+          <span class="stat">未通过 <b id="statBad" class="bad">—</b></span>
+        </div>
+      </div>
+      <div class="tpct" id="taskPct">0%</div>
+    </div>
+
+    <div class="card">
+      <h2>运行日志</h2>
+      <div id="log" class="log">就绪。到「任务配置」和「AI 配置」填好后，点「开始批量提交」。</div>
+    </div>
+    <div class="card">
+      <h2>结果 <span id="resultCount" class="pill">0</span></h2>
+      <table>
+        <thead><tr><th>题</th><th>判决</th><th>用时</th><th>内存</th><th>ID</th></tr></thead>
+        <tbody id="resultBody"><tr><td colspan="5" class="hint">暂无结果</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ Tab 2：任务配置 ═══ -->
+  <div class="tab-pane" id="pane-task">
+    <div id="sess" class="status wait"><span class="dot"></span><span id="sessTxt">正在检测登录态…</span></div>
+
+    <div class="card">
+      <h2><span class="n">1</span>作业与题号</h2>
+      <div class="row">
+        <div class="fld"><label>站点地址</label><input type="text" id="base" value="http://39.106.228.241" /></div>
+        <div class="fld" style="max-width:120px"><label>作业 CID</label><input type="number" id="cid" /></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label>作业密码（如需要）</label><input type="password" id="contestPassword" placeholder="不需要则留空" /></div>
+        <div class="fld"><label>账号用户名（用于已AC跳过/查状态，可留空自动识别）</label><input type="text" id="user" placeholder="选填" /></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label>题目范围（标签:题号，逗号分隔）</label><input type="text" id="targets" value="A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10" /></div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <button id="btnCheck" class="btn ghost sm">检查题数</button>
+        <span id="checkOut" class="hint"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>提交策略</h2>
+      <div class="row">
+        <div class="fld" style="max-width:180px"><label>提交间隔</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <input type="text" inputmode="numeric" id="gapMin" maxlength="2" value="0" list="gapMinList" title="分钟数：自己填或从下拉选" style="width:52px" /><span class="unit">分</span>
+            <input type="text" inputmode="numeric" id="gapSec" maxlength="2" value="3" list="gapSecList" title="秒数：自己填或从下拉选" style="width:52px" /><span class="unit">秒</span>
+          </div>
+          <datalist id="gapMinList">
+            <option value="0"></option><option value="1"></option><option value="2"></option><option value="5"></option>
+          </datalist>
+          <datalist id="gapSecList">
+            <option value="0"></option><option value="2"></option><option value="3"></option><option value="5"></option>
+            <option value="10"></option><option value="15"></option><option value="20"></option><option value="30"></option>
+          </datalist>
+        </div>
+        <div class="fld" style="max-width:120px"><label>提交错重试</label><input type="number" id="autoRetry" value="3" min="0" title="提交后判决错误，抓编译器原文回喂重写；0=不重试" /></div>
+        <div class="fld" style="max-width:120px"><label>超时(秒)</label><input type="number" id="timeoutSec" value="120" /></div>
+      </div>
+      <div class="row">
+        <div class="fld" style="max-width:150px"><label>每题尝试次数</label><input type="number" id="maxVerifyRetry" value="5" min="0" title="生成后、提交前的校验不过就重写；0=不重做。不浪费提交次数" /></div>
+        <div class="fld" style="max-width:160px"><label>每题Token上限</label><input type="number" id="maxTokensPerProblem" value="0" min="0" step="1000" title="本题累计输出 token 上限，0=不限；防止反复重做空转烧额度" /></div>
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <label class="chk"><input type="checkbox" id="skipAc" checked /> 已 AC 跳过</label>
+        <label class="chk"><input type="checkbox" id="dryRun" /> 仅预检不提交</label>
+      </div>
+      <div class="foot">间隔支持 5分20秒 / 5m20s / 5:20 / 2500（纯数字=毫秒）。已 AC 跳过需要填用户名或站点能自动识别。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span>操作</h2>
+      <div class="row" style="align-items:center;margin-bottom:0">
+        <button id="btnStart" class="btn">🚀 开始批量提交</button>
+        <button id="btnSave" class="btn ghost sm">保存配置</button>
+        <span id="savedHint"></span>
+      </div>
+      <div class="foot">开始前请确认本页与「AI 配置」都保存过；运行中可随时点右上角「停止」。</div>
+    </div>
+  </div>
+
+  <!-- ═══ Tab 3：AI 配置 ═══ -->
+  <div class="tab-pane" id="pane-ai">
+    <div class="card">
+      <h2><span class="n">1</span>新手三步向导</h2>
+      <div class="wstep">
+        <span class="wn">1</span>
+        <div class="wbody">
+          <div class="fld"><label>选一家 AI 服务商（选好地址和模型自动填）</label>
+            <select id="provider"></select>
+          </div>
+          <div class="wtip" id="providerTip"></div>
+          <a id="keyHelp" class="wlink" href="#" target="_blank" rel="noreferrer"></a>
+        </div>
+      </div>
+      <div class="wstep">
+        <span class="wn">2</span>
+        <div class="wbody">
+          <div class="fld"><label>把申请到的 API Key 粘贴到这里</label>
+            <div class="keyrow">
+              <input type="password" id="apiKey" placeholder="sk-… 粘贴后点下面「测试接口」" />
+              <button type="button" id="btnShowKey" class="btn ghost sm">显示</button>
+            </div>
+          </div>
+          <div class="wtip" id="keyTip"></div>
+        </div>
+      </div>
+      <div class="wstep">
+        <span class="wn">3</span>
+        <div class="wbody">
+          <div class="row" style="align-items:center;margin-bottom:0">
+            <button id="btnTestLlm" class="btn sm">测试接口</button>
+            <span id="llmOut" class="hint"></span>
+          </div>
+          <div class="wtip">看到「通了」就配置好了，回「任务配置」点「开始批量提交」。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>高级设置</h2>
+      <details>
+        <summary>接口地址 / 模型名 / 生成选项（一般不用动）</summary>
+        <div class="row" style="margin-top:10px">
+          <div class="fld"><label>base_url（接口地址）</label><input type="text" id="llmBase" placeholder="https://api.deepseek.com" /></div>
+          <div class="fld" style="max-width:170px"><label>模型名</label><input type="text" id="model" placeholder="deepseek-flash" /></div>
+        </div>
+        <div class="fld" style="margin-top:10px"><label>追加提示词（可选，拼到每次生成的末尾）</label>
+          <textarea id="promptExtra" rows="3" spellcheck="false" placeholder="例如：注意输出格式末尾不要有多余换行"></textarea></div>
+        <div class="row" style="margin-bottom:0">
+          <label class="chk"><input type="checkbox" id="selfCheck" checked /> 提交前 OJ 测试运行自检（真编译真跑，不耗提交次数）</label>
+          <label class="chk"><input type="checkbox" id="stream" checked /> 流式输出</label>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <label class="chk" title="默认：真编译不可用（未解锁/自检关闭/超时）时仍提交，日志标「未验证」。勾选后拦下不交。">
+            <input type="checkbox" id="verifyStrict" /> 无真编译时拦下（严格）
+          </label>
+          <label class="chk" title="默认：确定性检查（解析/花括号/空源码）与编译器冲突时信编译器。勾选后仍按确定性检查拦下。">
+            <input type="checkbox" id="verifyContradictionBlock" /> 校验器与编译器冲突时仍拦下
+          </label>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <label class="chk"><input type="checkbox" class="switch" id="thinking" /> <b>思考模式</b> <span class="hint" id="thinkingHint">⚡ 快速回复</span></label>
+        </div>
+        <div class="foot">地址/模型由上面选的服务商自动填；改了以这里为准。兼容 /v1/chat/completions 的服务都能用。</div>
+      </details>
+      <div class="foot">API Key 仅保存在本浏览器的扩展存储（chrome.storage.local），不会上传。</div>
+    </div>
+  </div>
+
+  <!-- ═══ Tab 4：使用说明 ═══ -->
+  <div class="tab-pane" id="pane-help">
+    <div class="card help">
+      <h2>快速上手</h2>
+      <div class="wstep"><span class="wn">1</span><div class="wbody">先在浏览器里打开 OJ 站点并<b>登录</b>（插件自动沿用登录 cookie，无需复制 SID）。回到本页「任务配置」，顶部登录态应显示绿色「已登录」。</div></div>
+      <div class="wstep"><span class="wn">2</span><div class="wbody">「任务配置」里填作业 CID（题目范围默认 A–K，可点「检查题数」核对）。</div></div>
+      <div class="wstep"><span class="wn">3</span><div class="wbody">「AI 配置」里选服务商 → 粘 API Key → 点「测试接口」看到「通了」。</div></div>
+      <div class="wstep"><span class="wn">4</span><div class="wbody">回「任务配置」点「🚀 开始批量提交」，主页日志会实时显示进度与判决。</div></div>
+
+      <h3>常见问题</h3>
+      <div class="qa"><b>Q：为什么提示未登录？</b><br />A：先在本浏览器打开 OJ 站点登录一次；插件靠浏览器 cookie 识别登录态。</div>
+      <div class="qa"><b>Q：提交间隔怎么填？</b><br />A：两个框分别是<b>分</b>和<b>秒</b>，可以直接输入数字，也可以点框从下拉里选预设（推荐 <code>0分3秒</code>）。两框都是 0 = 不等待。</div>
+      <div class="qa"><b>Q：判错的题会自动重试吗？</b><br />A：会。「自动重试」次数内按判决类型反馈重写（编译错误带编译器原文），与上一版完全相同会被拦截不浪费提交；跨轮记忆让重跑同一作业时模型记得上一轮交过什么。</div>
+      <div class="qa"><b>Q：之前 AC 过的题还会再交吗？</b><br />A：勾选「已 AC 跳过」就不交（需要用户名或站点可自动识别）。</div>
+      <div class="qa"><b>Q：API Key 安全吗？</b><br />A：只保存在本浏览器扩展存储，不经过任何第三方；本插件不发 Key 给 OJ 站点。</div>
+      <div class="qa"><b>Q：运行中能关标签页吗？</b><br />A：不能。批量任务跑在工作台标签页里，关掉即中断；可先点右上角「停止」等当前题收尾。</div>
+      <div class="foot">核心逻辑与桌面版同源（lib/ 打包）；本页面由扩展工作台驱动。v1.0 · 2026-11</div>
+    </div>
+  </div>
+</div>
+
+<!-- core.js 由 lib/ 打包而来；dashboard.js 是界面逻辑。CSP 要求脚本外链。 -->
+<script src="core.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "known-gap-v2-decltype",
+  "title": "已知缺口：decltype 被 V2 误报缺定义（verified=false，仅记录）",
+  "kind": "fill",
+  "source": "synthetic",
+  "verified": false,
+  "tags": [
+    "known-gap",
+    "v2-whitelist"
+  ],
+  "addedAt": "2026-12-03"
+}

@@ -1,0 +1,17 @@
+补全三个空位。
+```cpp
+int main() {
+  //pdsu-c1
+  //pdsu-c1
+  //pdsu-c2
+  //pdsu-c2
+  //pdsu-c3
+  //pdsu-c3
+}
+```
+
+样例输入：
+1
+
+样例输出：
+1

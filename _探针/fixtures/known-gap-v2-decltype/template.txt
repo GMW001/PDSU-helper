@@ -1,0 +1,1 @@
+int main(){ decltype(n) x; return 0; }

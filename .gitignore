@@ -1,0 +1,136 @@
+# ── 依赖 ──
+node_modules/
+
+# ── 构建产物 / 打包输出（electron-builder 等）──
+dist/
+out/
+*.exe
+*.dll
+*.pak
+*.bin
+
+# ── 环境变量 / 密钥（绝不入库）──
+.env
+.env.*
+!.env.example
+
+# ── 日志 ──
+*.log
+npm-debug.log*
+
+# ── 编辑器 / OS 残留 ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ── 防御：含硬编码会话的旧备份（已删除，防重建）──
+submit_all.orig.js
+
+# ── 解包/探查产物（不是源码，且易与工程源码混淆）──
+win-unpacked/
+logs/
+
+# ── _探针/ 白名单：默认全部忽略，只放行 npm test / npm scripts 真正依赖的文件 ──
+# 背景：这里曾混入 100+ 一次性 probe/diag 脚本、288 个排查产物，以及含真实 SID 的
+# PHSESSID说明.md / diag-cookie-life.json / ls-backup 快照。用「先全封再逐个放行」
+# 代替按后缀封禁，保证以后新加的临时脚本不会不小心被 git add . 固化进版本库。
+_探针/*
+!_探针/browser-ext-e2e.js
+!_探针/batch-guard-selftest.js
+!_探针/blocked-results-selftest.js
+!_探针/deploy-desktop.js
+!_探针/dry-one.js
+!_探针/ext-page-check.js
+!_探针/embed-e2e.js
+!_探针/fill-brace-selftest.js
+!_探针/fill-hint-e2e.js
+!_探针/fill-marker-e2e.js
+!_探针/fill-protocol-selftest.js
+!_探针/fill-selftest.js
+!_探针/format-selftest.js
+!_探针/funcdef-selftest.js
+!_探针/gap-selftest.js
+!_探针/gui-smoke.js
+!_探针/history-e2e.js
+!_探针/ipc-bridge-selftest.js
+!_探针/label-map.js
+!_探针/rebuild-asar.js
+!_探针/memory-browser-selftest.js
+!_探针/memory-selftest.js
+!_探针/ownership-selftest.js
+!_探针/ojgate-selftest.js
+!_探针/perf-report.js
+!_探针/perf-selftest.js
+!_探针/poll-backoff-selftest.js
+!_探针/provider-selftest.js
+!_探针/refill-e2e.js
+!_探针/release.js
+!_探针/retry-dedupe-selftest.js
+!_探针/retry-poll-selftest.js
+!_探针/samplecheck-e2e.js
+!_探针/stop-selftest.js
+!_探针/sync-sid.js
+!_探针/site-selftest.js
+!_探针/srcnorm-selftest.js
+!_探针/ceparse-selftest.js
+!_探针/submit-ajax-selftest.js
+!_探针/targets-guard-selftest.js
+!_探针/test-e2e.js
+!_探针/verify-asar-code.js
+!_探针/verify-arbiter-selftest.js
+!_探针/verify-config-selftest.js
+!_探针/verify-structure-selftest.js
+!_探针/verify-gate.js
+# 测试 fixture（模板，无凭据）与状态文档
+!_探针/DIST-STATUS.md
+!_探针/fixtures/
+!_探针/fixtures/**
+!_探针/floating-default-selftest.js
+!_探针/verify-asar.js
+!_探针/version-sync-selftest.js
+!_探针/fixtures-selftest.js
+!_探针/collect-order-selftest.js
+!_探针/thinking-escalation-selftest.js
+!_探针/skipac-selftest.js
+!_探针/skipac-incomplete-selftest.js
+!_探针/user-mismatch-selftest.js
+!_探针/nullpid-attribution-selftest.js
+!_探针/DESIGN-去地鼠-F1-F3.md
+!_探针/DESIGN-验证闭环重构.md
+!_探针/DESIGN-E2-两队列调度.md
+!_探针/ARCH-验证闭环-架构与落地方案.md
+!_探针/tpl-E-3241p4.txt
+!_探针/tpl-J-3145p9.txt
+# 仍显式封禁的东西（真实 SID 落在这些文件里，即使白名单外也写清楚）
+_探针/session.txt
+_探针/PHSESSID说明.md
+_探针/ls-backup/
+_探针/archive-backup/
+_探针/app-src/
+_探针/asar-ls/
+_探针/*.json
+_探针/*.html
+_探针/*.out
+_探针/*.log
+_探针/*.code
+_探针/*.ps1
+
+# ── 本地工作区记忆（仅本机相关）──
+.workbuddy/
+
+# ── npm 缓存（体积大，非源码）──
+.npm-cache/
+.npm/
+
+# ── 判决落盘（跨轮记忆，含真实源码，绝不入库）──
+verdicts/
+
+# ── 打包产物 ──
+*.zip
+
+# ── 与本项目无关的本地文件（不上传）──
+jc4-dumps/
+HCIA-openEuler-V2.0-精讲笔记.md
+Linux命令语法解码-规律与组合.md
+core.js.bak-*
